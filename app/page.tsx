@@ -124,7 +124,7 @@ export default function Home() {
       </section>
 
       <footer className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <span>© {new Date().getFullYear()} MangaLight</span>
+        <span>© MangaLight</span>
         <span>Made for stories and the people who create them.</span>
       </footer>
     </main>
