@@ -1,135 +1,246 @@
 import Link from "next/link";
-import { ArrowUpRight, BookOpen, LibraryBig, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, Bookmark, ChevronRight, Search, ShieldCheck, ShoppingBag, PenLine, Home as HomeIcon } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { hasEnvVars } from "@/lib/utils";
 
-const foundations = [
-  {
-    icon: BookOpen,
-    title: "Read and discover",
-    description: "A focused home for manga and light novels, with digital reading at its core.",
-  },
-  {
-    icon: LibraryBig,
-    title: "Publish and manage",
-    description: "Tools for creators and administrators to organize titles, volumes, and chapters.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Built with care",
-    description: "Account access is powered by Supabase authentication and protected routes.",
-  },
-];
+type Series = {
+  id: string;
+  title: string;
+  cover_path: string | null;
+  genre: string | null;
+  synopsis: string | null;
+  created_at?: string | null;
+};
 
-export default function Home() {
+type Chapter = {
+  id: string;
+  series_id: string;
+  chapter_number: number;
+  title: string | null;
+  created_at: string;
+};
+
+type Product = {
+  id: string;
+  title: string;
+  format: string;
+  genre: string | null;
+  cover_path: string | null;
+  price: number | string;
+  digital_price: number | string;
+};
+
+function publicCover(supabase: Awaited<ReturnType<typeof createClient>> | null, path: string | null) {
+  if (!supabase || !path) return null;
+  return supabase.storage.from("manga-covers").getPublicUrl(path).data.publicUrl;
+}
+
+function peso(value: number | string | null | undefined) {
+  return Number(value || 0).toLocaleString("en-PH", {
+    style: "currency",
+    currency: "PHP",
+    maximumFractionDigits: 2,
+  });
+}
+
+function genreList(value: string | null) {
+  return (value || "").split(/[,|]/).map((item) => item.trim()).filter(Boolean);
+}
+
+export default async function Home() {
+  const supabase = hasEnvVars ? await createClient() : null;
+  let series: Series[] = [];
+  let chapters: Chapter[] = [];
+  let products: Product[] = [];
+
+  if (supabase) {
+    const [seriesResult, chapterResult, productResult] = await Promise.all([
+      supabase.from("manga_series")
+        .select("id,title,cover_path,genre,synopsis,created_at")
+        .eq("publication_status", "published")
+        .order("created_at", { ascending: false })
+        .limit(12),
+      supabase.from("chapters")
+        .select("id,series_id,chapter_number,title,created_at")
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .limit(12),
+      supabase.from("products")
+        .select("id,title,format,genre,cover_path,price,digital_price")
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .limit(6),
+    ]);
+    series = (seriesResult.data ?? []) as Series[];
+    chapters = (chapterResult.data ?? []) as Chapter[];
+    products = (productResult.data ?? []) as Product[];
+  }
+
+  const featured = series[0];
+  const seriesById = new Map(series.map((item) => [item.id, item]));
+  const genreSet = new Set<string>();
+  for (const item of series) genreList(item.genre).forEach((genre) => genreSet.add(genre));
+  for (const item of products) genreList(item.genre).forEach((genre) => genreSet.add(genre));
+  const genres = [...genreSet].sort((a, b) => a.localeCompare(b));
+
   return (
-    <main className="min-h-screen overflow-hidden">
-      <header className="border-b border-border/70">
-        <nav className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-3 font-semibold tracking-tight">
-            <span className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <BookOpen size={21} />
-            </span>
-            <span className="text-xl">MangaLight</span>
+    <div className="loxada-app">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <aside className="sidebar" aria-label="Main navigation">
+        <div className="sidebar-head">
+          <Link href="/" className="brand" aria-label="Loxada Books home">
+            <span className="brand-mark">L</span>
+            <span className="brand-name">Loxada<b>Books</b></span>
           </Link>
-          <div className="flex items-center gap-3">
-            <Link href="/catalog" className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
-              Browse catalog
-            </Link>
-            <Link href="/auth/login" className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
-              Sign in
-            </Link>
-            <Link href="/auth/sign-up" className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">
-              Create account
-            </Link>
+        </div>
+        <nav className="side-nav">
+          <div className="side-group">
+            <Link className="side-main is-active" href="/"><HomeIcon /><span>Home</span></Link>
+          </div>
+          <div className="side-group">
+            <Link className="side-main" href="/protected"><Bookmark /><span>Library</span></Link>
+            <Link className="side-sub" href="/protected">My library</Link>
+          </div>
+          <div className="side-group">
+            <Link className="side-main" href="/catalog"><BookOpen /><span>Titles</span></Link>
+            <Link className="side-sub" href="/catalog">Browse titles</Link>
+            <Link className="side-sub" href="/catalog">Latest updates</Link>
+          </div>
+          <div className="side-group">
+            <Link className="side-main" href="/protected"><PenLine /><span>Creator studio</span></Link>
+          </div>
+          <div className="side-group">
+            <Link className="side-main" href="/protected"><ShieldCheck /><span>Admin workspace</span></Link>
           </div>
         </nav>
-      </header>
+        <div className="side-foot">A home for stories and creators.<br /><b>Loxada Books</b> · MangaLight</div>
+      </aside>
 
-      <section className="relative mx-auto grid min-h-[640px] max-w-6xl items-center gap-14 px-6 py-24 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="pointer-events-none absolute -left-40 top-20 size-[420px] rounded-full bg-primary/5 blur-3xl" />
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            The MangaLight platform
-          </span>
-          <h1 className="mt-8 max-w-3xl text-5xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
-            Stories worth
-            <span className="block text-primary">turning the page for.</span>
-          </h1>
-          <p className="mt-7 max-w-xl text-lg leading-8 text-muted-foreground">
-            A home for manga readers, independent creators, and publishers.
-            MangaLight is being prepared for a complete reading and publishing experience.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link href="/auth/sign-up" className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90">
-              Get started <ArrowUpRight size={17} />
+      <div className="main-col">
+        <header className="topbar">
+          <div className="topbar-left">
+            <Link href="/" className="topbar-brand brand">
+              <span className="brand-mark">L</span><span className="brand-name">Loxada<b>Books</b></span>
             </Link>
-            <Link href="/catalog" className="rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">
-              Browse the catalog
-            </Link>
+            <span className="topbar-context">Discover your next story</span>
           </div>
-          <p className="mt-8 text-xs text-muted-foreground">
-            A fresh foundation for the next chapter of MangaLight.
-          </p>
-        </div>
+          <div className="topbar-right">
+            <form className="searchbar" action="/catalog">
+              <Search aria-hidden="true" />
+              <input name="q" type="search" placeholder="Search manga and light novels" aria-label="Search titles" />
+            </form>
+            <Link href="/catalog" className="cart-link" aria-label="Browse store"><ShoppingBag /></Link>
+            <Link href="/auth/login" className="btn-ghost button-sm">Log in</Link>
+            <Link href="/auth/sign-up" className="button button-sm hide-sm">Sign up</Link>
+          </div>
+        </header>
 
-        <div className="relative mx-auto w-full max-w-md">
-          <div className="absolute -inset-5 rounded-[2rem] bg-primary/5 blur-2xl" />
-          <div className="relative rounded-[2rem] border border-border bg-card p-5 shadow-xl shadow-black/5">
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Workspace preview</p>
-                <p className="mt-1 text-lg font-semibold">Your story hub</p>
-              </div>
-              <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">Preparing</span>
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-muted/70 p-5">
-                <BookOpen className="text-primary" size={22} />
-                <p className="mt-8 text-sm font-semibold">Reader</p>
-                <p className="mt-1 text-xs text-muted-foreground">Discover and read</p>
-              </div>
-              <div className="rounded-2xl bg-muted/70 p-5">
-                <LibraryBig className="text-primary" size={22} />
-                <p className="mt-8 text-sm font-semibold">Library</p>
-                <p className="mt-1 text-xs text-muted-foreground">Your collections</p>
-              </div>
-              <div className="col-span-2 rounded-2xl border border-dashed border-border p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold">Creator workspace</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Publishing tools will live here.</p>
+        <main className="wrap" id="main-content">
+          {featured ? (
+            <section className="banner">
+              {publicCover(supabase, featured.cover_path) ? <img className="banner-bg" src={publicCover(supabase, featured.cover_path)!} alt="" /> : null}
+              <div className="banner-inner">
+                <Link href="/catalog" className="banner-cover">
+                  {publicCover(supabase, featured.cover_path) ? <img src={publicCover(supabase, featured.cover_path)!} alt={featured.title + " cover"} /> : <div className="cover-placeholder"><BookOpen /></div>}
+                </Link>
+                <div className="banner-copy">
+                  <span className="eyebrow">FEATURED TITLE</span>
+                  <h1>{featured.title}</h1>
+                  <div className="banner-tags">{genreList(featured.genre).slice(0, 4).map((genre) => <span className="tag" key={genre}>{genre}</span>)}</div>
+                  <p className="banner-syn">{featured.synopsis || "Discover a new story from the Loxada Books collection."}</p>
+                  <div className="banner-actions">
+                    <Link href="/catalog" className="button">Explore title <ArrowRight size={16} /></Link>
+                    <Link href="/catalog" className="btn-ghost">Browse catalog</Link>
                   </div>
-                  <ArrowUpRight className="text-muted-foreground" size={18} />
                 </div>
               </div>
-            </div>
-            <div className="mt-5 flex items-center gap-3 rounded-xl bg-primary/5 p-4">
-              <span className="size-2 rounded-full bg-primary" />
-              <p className="text-xs text-muted-foreground">Connected foundation · Next.js + Supabase</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-border/70 bg-muted/30">
-        <div className="mx-auto grid max-w-6xl gap-8 px-6 py-14 md:grid-cols-3">
-          {foundations.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="flex gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-card text-primary">
-                <Icon size={21} />
-              </span>
-              <div>
-                <h2 className="font-semibold">{title}</h2>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+            </section>
+          ) : (
+            <section className="banner banner-empty">
+              <div className="banner-inner">
+                <div className="banner-cover banner-monogram"><BookOpen size={54} /></div>
+                <div className="banner-copy">
+                  <span className="eyebrow">WELCOME TO LOXADA BOOKS</span>
+                  <h1>Stories worth turning the page for.</h1>
+                  <p className="banner-syn">Discover manga and light novels, follow your favorite series, and support independent creators.</p>
+                  <div className="banner-actions"><Link href="/catalog" className="button">Browse titles <ArrowRight size={16} /></Link><Link href="/auth/sign-up" className="btn-ghost">Join the community</Link></div>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            </section>
+          )}
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <span>© MangaLight</span>
-        <span>Made for stories and the people who create them.</span>
-      </footer>
-    </main>
+          <div className="sectionhead"><h2>Latest Updates</h2><Link href="/catalog">View catalog <ChevronRight size={16} /></Link></div>
+          {chapters.length ? (
+            <div className="updates-grid">
+              {[0, 1, 2].map((column) => (
+                <div className="updates-col" key={column}>
+                  {chapters.slice(column * 4, column * 4 + 4).map((chapter) => {
+                    const parent = seriesById.get(chapter.series_id);
+                    return (
+                      <Link className="update-row" href="/catalog" key={chapter.id}>
+                        <div className="update-thumb">
+                          {parent && publicCover(supabase, parent.cover_path) ? <img src={publicCover(supabase, parent.cover_path)!} alt="" /> : <BookOpen />}
+                        </div>
+                        <div className="update-body"><strong>{parent?.title || "Manga series"}</strong><span>Chapter {chapter.chapter_number}{chapter.title ? " · " + chapter.title : ""}</span><small>Recently published</small></div>
+                        <span className="update-time">{new Date(chapter.created_at).toLocaleDateString("en-PH", { month: "short", day: "numeric" })}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state"><BookOpen size={28} /><p>No chapters have been published yet.</p><span>New chapter updates will appear here.</span></div>
+          )}
+
+          {series.length > 0 ? (
+            <>
+              <div className="sectionhead"><h2>Recently Added</h2><Link href="/catalog">Browse all <ChevronRight size={16} /></Link></div>
+              <div className="cover-row">
+                {series.map((item) => {
+                  const cover = publicCover(supabase, item.cover_path);
+                  return (
+                    <Link className="title-card" href="/catalog" key={item.id}>
+                      <div className="cover">{cover ? <img src={cover} alt={item.title + " cover"} loading="lazy" /> : <div className="cover-placeholder"><BookOpen /></div>}</div>
+                      <h3>{item.title}</h3><p>{genreList(item.genre).slice(0, 2).join(" · ") || "Manga & light novels"}</p>
+                    </Link>
+                  );
+                })}
+              </div>
+            </>
+          ) : null}
+
+          {genres.length ? (
+            <>
+              <div className="sectionhead"><h2>Browse by genre</h2></div>
+              <div className="genre-chips">{genres.map((genre) => <Link className="tag" href={"/catalog?genre=" + encodeURIComponent(genre)} key={genre}>{genre}</Link>)}</div>
+            </>
+          ) : null}
+
+          {products.length ? (
+            <>
+              <div className="sectionhead"><h2>From the Store</h2><Link href="/catalog">Browse all <ChevronRight size={16} /></Link></div>
+              <div className="cover-grid">
+                {products.map((product) => {
+                  const cover = publicCover(supabase, product.cover_path);
+                  return (
+                    <Link className="title-card" href="/catalog" key={product.id}>
+                      <div className="cover">{cover ? <img src={cover} alt={product.title + " cover"} loading="lazy" /> : <div className="cover-placeholder"><BookOpen /></div>}<span className="fmt-badge">{product.format}</span><span className="price-badge">{peso(product.price)}</span></div>
+                      <h3>{product.title}</h3><p>{product.genre || "Loxada Books edition"}</p>
+                    </Link>
+                  );
+                })}
+              </div>
+            </>
+          ) : null}
+
+          <section className="join-card card">
+            <div><h2>Join the Loxada community</h2><p>Create a free account to build your library, discover new releases, and connect with creators.</p></div>
+            <Link href="/auth/sign-up" className="button">Create account <ArrowRight size={16} /></Link>
+          </section>
+        </main>
+        <footer className="site-footer"><span>© {new Date().getFullYear()} Loxada Books</span><span>Powered by MangaLight · Stories for everyone.</span></footer>
+      </div>
+    </div>
   );
 }
