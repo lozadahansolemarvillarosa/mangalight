@@ -25,11 +25,11 @@ export default async function CatalogPage() {
     digital_price: number;
   }> = [];
   let message = "";
+  const supabase = hasEnvVars ? await createClient() : null;
 
-  if (!hasEnvVars) {
+  if (!supabase) {
     message = "Connect the Supabase project to load the live catalog.";
   } else {
-    const supabase = await createClient();
     const { data, error } = await supabase
       .from("products")
       .select("id,title,slug,author,format,genre,synopsis,cover_path,price,digital_price")
@@ -39,8 +39,6 @@ export default async function CatalogPage() {
     if (error) message = "The catalog could not be loaded. Check the database connection and policies.";
     else products = data ?? [];
   }
-
-  const supabase = hasEnvVars ? await createClient() : null;
 
   return (
     <main className="min-h-screen bg-background">
