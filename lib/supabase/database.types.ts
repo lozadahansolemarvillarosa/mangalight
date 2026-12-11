@@ -1237,6 +1237,57 @@ export type Database = {
           },
         ]
       }
+      reading_progress: {
+        Row: {
+          chapter_id: string
+          completed: boolean
+          id: string
+          last_read_at: string
+          page_number: number
+          series_id: string
+          user_id: string
+        }
+        Insert: {
+          chapter_id: string
+          completed?: boolean
+          id?: string
+          last_read_at?: string
+          page_number?: number
+          series_id: string
+          user_id: string
+        }
+        Update: {
+          chapter_id?: string
+          completed?: boolean
+          id?: string
+          last_read_at?: string
+          page_number?: number
+          series_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      series_follows: {
+        Row: {
+          created_at: string
+          id: string
+          series_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          series_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          series_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sales_forecasts: {
         Row: {
           created_at: string
