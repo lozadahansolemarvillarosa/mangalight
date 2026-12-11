@@ -1,110 +1,97 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# MangaLight
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+MangaLight is a manga and light-novel platform for readers, creators, publishers, and administrators. The legacy Loxada Books PHP/MySQL application has been moved onto the existing **Next.js App Router + Supabase** foundation. PHP/XAMPP is no longer the application runtime.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+## Stack
 
-## Features
+- Next.js App Router, React, TypeScript, Tailwind CSS
+- Supabase Auth, PostgreSQL, Row Level Security, and Storage
+- Vercel deployment
+- Philippine Peso (PHP / ₱) as the commerce currency
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+## Supabase project setup
 
-## Demo
+The PostgreSQL schema is deployed to the connected Supabase project. Its versioned source is in `supabase/migrations/`.
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
-
-## Deploy to Vercel
-
-Vercel deployment will guide you through creating a Supabase account and project.
-
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
-
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
-
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
-
-## Clone and run locally
-
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
-
-2. Create a Next.js app using the Supabase Starter template npx command
-
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
-
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
-
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
-
-3. Use `cd` to change into the app's directory
-
-   ```bash
-   cd with-supabase-app
-   ```
-
-4. Rename `.env.example` to `.env.local` and update the following:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
+```bash
+npm install
+npx supabase login
+npx supabase link --project-ref khkckboclmjchsaoldev
+npx supabase migration list
 ```
 
-> [!NOTE]
-> This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-> Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-> See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+For a new environment, apply the checked-in migrations with:
 
-Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+```bash
+npx supabase db push
+```
 
-5. You can now run the Next.js local development server:
+Demo seed scripts are intentionally disabled. Do not run the legacy `reset_admin_dashboard.sql` against a live environment.
 
-   ```bash
-   npm run dev
-   ```
+## Environment
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+Copy `.env.example` to `.env.local`:
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+```
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+Use the publishable key in browser/server Supabase clients. Never expose a Supabase secret/service-role key in a `NEXT_PUBLIC_*` variable. Privileged checkout, order creation, payment verification, and library grants must run server-side.
 
-## Feedback and issues
+## First administrator
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+New signups are created in Supabase Auth and mirrored to `public.profiles` with the safe default role `customer`. Do not let an arbitrary first public signup self-promote to administrator.
 
-## More Supabase examples
+1. Create the project owner's account through the MangaLight sign-up page.
+2. In Supabase Dashboard → Authentication → Users, copy that account's UUID.
+3. In SQL Editor, promote that exact account:
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+```sql
+update public.profiles
+set role = 'admin'
+where id = 'PASTE_OWNER_AUTH_USER_UUID_HERE'::uuid;
+```
+
+The profile role is not writable by normal authenticated clients. Use the dashboard SQL editor or a trusted server-side admin workflow for role changes.
+
+## Data model and security
+
+The initial migrations convert the XAMPP schema to PostgreSQL and include catalog, manga series, chapters/pages, light-novel chapters, author applications, library entitlements, products/variants, carts, orders, refunds, suppliers, warehouses, inventory, purchasing, operating expenses, targets, forecasts, BI facts, and audit logs.
+
+- Legacy numeric IDs are UUIDs; references point to Supabase Auth-backed `profiles`.
+- Legacy `users.password_hash` is not imported. Supabase Auth owns passwords and sessions.
+- Paid novel text is stored separately in `novel_chapter_content` so catalog metadata does not expose the full chapter body.
+- Every public application table has RLS enabled. Public catalog reads are limited to published/active records; author writes are limited to their own draft submissions; admin access is role-gated.
+- Manga page images and digital editions use private Storage buckets. Cover art uses a public bucket.
+- Digital download delivery and paid chapter/library grants must be issued by trusted server-side code after payment verification.
+- BI facts are captured once per paid order item; simulated classroom data is not inserted into production.
+
+Storage path conventions:
+- Covers: `<auth-user-uuid>/<filename>`
+- Manga pages: `<series-uuid>/<chapter-uuid>/<page-file>`
+- Digital files: `<product-uuid>/<filename>`
+
+## App routes and project structure
+
+- `app/` — Next.js routes and layouts
+- `app/catalog/` — live public catalog backed by Supabase
+- `app/auth/` — Supabase authentication routes
+- `app/protected/` — authenticated workspace
+- `lib/supabase/` — typed browser/server clients and generated database types
+- `supabase/migrations/` — versioned PostgreSQL schema and RLS changes
+- `supabase/config.toml` — linked Supabase CLI configuration
+
+## Local development and checks
+
+```bash
+npm run dev
+npm run lint
+npm run build
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Current implementation status
+
+The project is now on the Next.js runtime, the Supabase schema is deployed, and the public catalog reads from the database. The reader, creator publishing workflow, payment/checkout flow, inventory operations, and BI dashboards remain the next implementation phases. The database foundation does not imply that those UI workflows are already complete.
