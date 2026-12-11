@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
 const defaultUrl = process.env.VERCEL_URL
@@ -10,12 +9,12 @@ const defaultUrl = process.env.VERCEL_URL
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
   title: {
-    default: "MangaLight",
-    template: "%s | MangaLight",
+    default: "Loxada Books",
+    template: "%s | Loxada Books",
   },
   description:
-    "MangaLight is a home for manga readers, independent creators, and publishers.",
-  applicationName: "MangaLight",
+    "Loxada Books is a home for manga readers, independent creators, and publishers.",
+  applicationName: "Loxada Books",
 };
 
 const geistSans = Geist({
@@ -32,14 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.className} antialiased`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+        {children}
       </body>
     </html>
   );
