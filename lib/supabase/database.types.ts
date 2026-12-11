@@ -1523,7 +1523,42 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_adjust_inventory: {
+        Args: { p_note?: string; p_product_id: string; p_quantity: number }
+        Returns: number
+      }
+      admin_review_author_application: {
+        Args: { p_application_id: string; p_note?: string; p_status: string }
+        Returns: undefined
+      }
+      admin_review_chapter: {
+        Args: { p_chapter_id: string; p_note?: string; p_status: string }
+        Returns: undefined
+      }
+      admin_review_novel_chapter: {
+        Args: { p_chapter_id: string; p_note?: string; p_status: string }
+        Returns: undefined
+      }
+      admin_review_series: {
+        Args: { p_note?: string; p_series_id: string; p_status: string }
+        Returns: undefined
+      }
+      admin_update_order: {
+        Args: { p_order_id: string; p_status: string }
+        Returns: Json
+      }
+      cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
+      confirm_my_delivery: { Args: { p_order_id: string }; Returns: undefined }
+      place_order: {
+        Args: {
+          p_items: Json
+          p_payment_method: string
+          p_phone?: string
+          p_recipient?: string
+          p_shipping_address?: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "customer" | "author" | "admin"
