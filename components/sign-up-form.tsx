@@ -33,6 +33,12 @@ export function SignUpForm({
     setIsLoading(true);
     setError(null);
 
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long");
+      setIsLoading(false);
+      return;
+    }
+
     if (password !== repeatPassword) {
       setError("Passwords do not match");
       setIsLoading(false);
@@ -85,6 +91,8 @@ export function SignUpForm({
                   id="password"
                   type="password"
                   required
+                  minLength={8}
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -97,6 +105,8 @@ export function SignUpForm({
                   id="repeat-password"
                   type="password"
                   required
+                  minLength={8}
+                  autoComplete="new-password"
                   value={repeatPassword}
                   onChange={(e) => setRepeatPassword(e.target.value)}
                 />

@@ -1,11 +1,35 @@
 import { redirect } from "next/navigation";
-
+import { BookOpen, ChartNoAxesCombined, PenLine, ShoppingBag } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { InfoIcon } from "lucide-react";
-import { FetchDataSteps } from "@/components/tutorial/fetch-data-steps";
-import { Suspense } from "react";
 
-async function UserDetails() {
+const modules = [
+  {
+    icon: BookOpen,
+    title: "Manga catalog",
+    description: "Titles, series, volumes, chapters, genres, and reader discovery.",
+    status: "Database ready",
+  },
+  {
+    icon: PenLine,
+    title: "Publishing studio",
+    description: "Creator submissions, editorial review, and chapter management.",
+    status: "Database ready",
+  },
+  {
+    icon: ShoppingBag,
+    title: "Store and orders",
+    description: "Digital editions, physical copies, carts, checkout, and order tracking.",
+    status: "Database ready",
+  },
+  {
+    icon: ChartNoAxesCombined,
+    title: "Analytics",
+    description: "Sales, readership, publishing activity, and operational reporting.",
+    status: "Database ready",
+  },
+];
+
+export default async function ProtectedPage() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
 
@@ -13,31 +37,39 @@ async function UserDetails() {
     redirect("/auth/login");
   }
 
-  return JSON.stringify(data.claims, null, 2);
-}
-
-export default function ProtectedPage() {
   return (
-    <div className="flex-1 w-full flex flex-col gap-12">
-      <div className="w-full">
-        <div className="bg-accent text-sm p-3 px-5 rounded-md text-foreground flex gap-3 items-center">
-          <InfoIcon size="16" strokeWidth={2} />
-          This is a protected page that you can only see as an authenticated
-          user
-        </div>
-      </div>
-      <div className="flex flex-col gap-2 items-start">
-        <h2 className="font-bold text-2xl mb-4">Your user details</h2>
-        <pre className="text-xs font-mono p-3 rounded border max-h-32 overflow-auto">
-          <Suspense>
-            <UserDetails />
-          </Suspense>
-        </pre>
-      </div>
-      <div>
-        <h2 className="font-bold text-2xl mb-4">Next steps</h2>
-        <FetchDataSteps />
-      </div>
+    <div className="space-y-10">
+      <section>
+        <p className="text-sm font-medium text-primary">MangaLight workspace</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight">Welcome to your workspace</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+          The legacy PHP/MySQL data model has been converted to Supabase PostgreSQL. The public catalog is connected; the reader, publishing workflow, checkout, inventory operations, and analytics UI are being implemented next.
+        </p>
+      </section>
+
+      <section className="grid gap-4 sm:grid-cols-2">
+        {modules.map(({ icon: Icon, title, description, status }) => (
+          <article key={title} className="rounded-2xl border border-border bg-card p-6">
+            <div className="flex items-start justify-between gap-4">
+              <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
+                <Icon size={21} />
+              </span>
+              <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                {status}
+              </span>
+            </div>
+            <h2 className="mt-5 font-semibold">{title}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="rounded-2xl border border-dashed border-border bg-muted/20 p-6">
+        <h2 className="font-semibold">Clean implementation baseline</h2>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Authentication remains enabled. The production schema and Row Level Security policies are deployed. No sample orders, simulated sales, or demo catalog records have been inserted.
+        </p>
+      </section>
     </div>
   );
 }
