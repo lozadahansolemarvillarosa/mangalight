@@ -95,3 +95,38 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Current implementation status
 
 The project is now on the Next.js runtime, the Supabase schema is deployed, and the public catalog reads from the database. The reader, creator publishing workflow, payment/checkout flow, inventory operations, and BI dashboards remain the next implementation phases. The database foundation does not imply that those UI workflows are already complete.
+
+
+## Loxada source migration and operations
+
+The full-system migration branch is `feat/full-loxada-system-migration`. It keeps the app on Next.js App Router, Supabase Auth/Postgres/Storage, and the existing Vercel project.
+
+### Included workflows
+
+- Role-aware routing for customers, authors, and administrators.
+- Admin console: operations overview, orders, publishing review, merchandise/inventory, BI analytics, and ZIP media import.
+- Customer storefront: PHP-priced catalogue, product details, physical/digital cart, checkout, order history, and personal library.
+- Manga page reader and text-based light-novel reader.
+- Creator application, series draft creation, and chapter draft submission.
+- Private PDF, CBZ, and EPUB download links gated by confirmed paid orders.
+- Supabase RLS policies and server-side admin checks; admin actions use database RPCs.
+- Sales BI counts confirmed paid transactions only. The seeded project intentionally has no fabricated sales or orders.
+
+### Import the original ZIP media
+
+After signing in with an active admin account, open `/admin/import` and select `loxada-books-updated.zip`.
+
+The importer validates the expected source archive and uploads:
+- 7 cover images to the public `manga-covers` bucket.
+- 253 manga page images to the private `manga-pages` bucket.
+- 14 PDF / CBZ / EPUB files to the private `digital-downloads` bucket.
+
+The upload is repeatable. It uses stable object paths, updates the media records, and publishes the seeded manga chapters after all files upload successfully. If an upload is interrupted, run the import again.
+
+### Deployment and safety notes
+
+- The migration preview is built from `feat/full-loxada-system-migration`; merge it to the production branch only after testing.
+- Set the Supabase Email password minimum to 8 characters; the sign-up form also enforces 8 characters.
+- GCash and bank transfer are manual/demo payment statuses. No real payment gateway is connected. Confirm payment only after checking it outside the app.
+- Physical checkout currently records delivery details and inventory movement; shipping rates and courier integrations are not connected.
+- Keep Supabase service-role credentials server-only. The browser uses only the publishable key.
