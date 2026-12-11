@@ -31,6 +31,9 @@ export default function Home() {
             <span className="text-xl">MangaLight</span>
           </Link>
           <div className="flex items-center gap-3">
+            <Link href="/catalog" className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
+              Browse catalog
+            </Link>
             <Link href="/auth/login" className="rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground">
               Sign in
             </Link>
@@ -59,8 +62,8 @@ export default function Home() {
             <Link href="/auth/sign-up" className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90">
               Get started <ArrowUpRight size={17} />
             </Link>
-            <Link href="/auth/login" className="rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">
-              Sign in to your account
+            <Link href="/catalog" className="rounded-xl border border-border bg-card px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">
+              Browse the catalog
             </Link>
           </div>
           <p className="mt-8 text-xs text-muted-foreground">
