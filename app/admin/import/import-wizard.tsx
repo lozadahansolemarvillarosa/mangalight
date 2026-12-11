@@ -17,7 +17,7 @@ export default function ImportWizard(){
    if(!response.ok)throw new Error(prepared.error||"Could not prepare import.");
    const products:Row[]=prepared.products||[],series:Row[]=prepared.series||[],chapters:Row[]=prepared.chapters||[];
    const productMap=new Map(products.map(x=>[x.sku!,x])),seriesMap=new Map(series.map(x=>[x.slug!,x])),slugMap=new Map(series.map(x=>[x.id,x.slug!]));
-   const chapterMap=new Map(chapters.map(x=>[(slugMap.get(x.series_id)||"")+":"+Number(x.chapter_number),x]));
+   const chapterMap=new Map(chapters.map(x=>[(slugMap.get(x.series_id||"")||"")+":"+Number(x.chapter_number),x]));
    const tasks:Task[]=[];
    for(const entry of Object.values(zip.files)){
     if(entry.dir)continue;const name=entry.name.replaceAll("\\","/");
