@@ -54,7 +54,9 @@ update public.products p set source_series_id=s.id from public.manga_series s wh
  (p.sku='DEMO-NOVEL-001' and s.slug='letters-from-the-last-star-demo-series');
 
 with seed as (
- select * from jsonb_to_recordset($json$[
+ select e->>0 as series_slug,(e->>1)::numeric as chapter_number,e->>2 as title,
+        e->>3 as synopsis,e->>4 as access_type,(e->>5)::numeric as price
+ from jsonb_array_elements($json$[
  ["blade-of-the-last-dawn",1,"The Broken Sword","Kaito finds a cracked sword in the ruins","free",0],
  ["blade-of-the-last-dawn",2,"Ryuu the Wanderer","A rival swordsman challenges Kaito","free",0],
  ["blade-of-the-last-dawn",3,"Fires of Emberfall","Shadow beasts attack the city","paid",29],
@@ -81,7 +83,8 @@ with seed as (
  ["pixel-kingdom-champions",4,"Team Pixel","Aki forms a team with unlikely allies","paid",29],
  ["pixel-kingdom-champions",5,"Final Boss","Aki faces Daichi in the national final","paid",29],
  ["the-clockwork-tide-demo-series",1,"The Backward Tide","Mira follows the brass compass beneath the pier","free",0]
- ]$json$::jsonb) as x(series_slug text,chapter_number numeric,title text,synopsis text,access_type text,price numeric)
+ ]$json$::jsonb) e
+
 )
 insert into public.chapters(series_id,chapter_number,title,synopsis,access_type,price,status)
 select s.id,x.chapter_number,x.title,x.synopsis,x.access_type,x.price,'draft' from seed x join public.manga_series s on s.slug=x.series_slug
